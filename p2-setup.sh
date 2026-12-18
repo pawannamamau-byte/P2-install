@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 ROOT="${P2_ROOT:-}"; APP="$ROOT/opt/p2"; ETC="$ROOT/etc/p2"; ENVF="$ETC/p2.env"; BIN="$ROOT/usr/local/bin/p2"
 INPUT="${P2_INPUT:-/dev/tty}"; SYS=1; [ "${P2_SKIP_SYSTEM:-0}" = 1 ] && SYS=0
-EXPECT_SHA="0c20f51f10994ee528ee2e181bd1dd85e417b051df76151699d4174071ca8978"
+EXPECT_SHA="092f1195e872533b112a5e69ce0e0114c122c184732250760987f18d000190de"
 say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()   { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 warn() { printf '  \033[33mNOTE\033[0m %s\n' "$*"; }
@@ -21,7 +21,7 @@ mkdir -p "$APP"
 PAY="${P2_PAYLOAD:-/root/p2.txz}"; PD="${P2_PARTS_DIR:-/root}"
 if [ "$SYS" = 1 ] && ! command -v xz >/dev/null 2>&1; then apt-get update -y -qq && apt-get install -y -qq xz-utils >/dev/null; fi
 if ls "$PD"/p2.part* >/dev/null 2>&1; then ls "$PD"/p2.part* | sort | xargs cat | base64 -d > "$PAY" 2>/dev/null || die "A program part is damaged. Paste the parts again, one by one, from part 1."; fi
-[ -s "$PAY" ] || die "The program parts are missing. Paste part 1 to part 7 first, each one must say OK."
+[ -s "$PAY" ] || die "The program parts are missing. Paste part 1 to part 0 first, each one must say OK."
 GOT="$(sha256sum "$PAY" | cut -d' ' -f1)"
 [ "$GOT" = "$EXPECT_SHA" ] || die "The parts do not fit together (code $GOT). Paste all the parts again, from part 1, each one must say OK."
 tar -xJf "$PAY" -C "$APP"
