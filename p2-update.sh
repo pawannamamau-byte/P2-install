@@ -2,7 +2,7 @@
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="047b0cbebe458c944dfc756e06600dc6e279c48d3044e774cd81a8ebc8f6db3c"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="13a34767d04d4fa2ae297a4708ffaeb946a326ae863f12929ba332fa7939c50b"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
