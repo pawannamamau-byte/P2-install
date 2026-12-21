@@ -2,7 +2,7 @@
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="4706213a5053bf5871eb28443a8093a12eb931fd83213887c8f809a74c9f2b37"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="90e76483bd5cc6cb55f56884cd269be3392a9a8c63bab766f2605507b1acafb1"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -38,4 +38,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. Open Live Server > Settings: each account now has "Only while the page is on screen"."
+echo; echo "Updated to version $VER. Open Live Server > Settings > your account: new switch 'Follow my phone's minimum'. Install your own Server Link first."
