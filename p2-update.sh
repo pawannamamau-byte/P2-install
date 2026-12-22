@@ -2,7 +2,7 @@
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="44bfeeac642da292da0acc51c30a382bfbe78b0452572e5a1d8091ff2bd00b70"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="b83f52fd30a006df32c6860006a67632f277c544a0b172fe15f79d0780ab86e1"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -38,4 +38,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. NEW: Auto for friends (a switch for each friend in the Auto Window, OFF at first) and 24-hour learning with a practice score. Open Live Server and press the blue Auto Window button. Your own Auto stays OFF until you press AUTO; Manual works exactly as in 8.14.0."
+echo; echo "Updated to version $VER. NEW: Rival Forecast in the Auto Window (reads each rival, tests itself on his last orders, pays just over him; its own switch in Settings). Auto for friends and 24-hour learning from 8.16 are included. Manual works exactly as in 8.14.0."
