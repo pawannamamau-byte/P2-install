@@ -2,7 +2,7 @@
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="247081bd3c0f46204661d06c68d45eb77d73760ecde9dc713aa375be6db385c6"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="99198d3d891782449b14f674080e4d3daac34a5cae3f150c6849d0dc8b736457"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -38,4 +38,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. NEW: Base live now shows the winner's tip for EVERY order (read with free Base addresses only). Tap any order there to tip more than that winner: pick the size range and your tip, Save. If he still beats you, the rule stops and a flag shows in the Flags tab. Rival Tip Rules from Why lost, Rival Forecast, Auto for friends are included. Manual works exactly as in 8.14.0."
+echo; echo "Updated to version $VER. NEW: a tip rule now STOPS AT ONCE and a flag shows the moment Base live shows that rival winning with a tip above your number (you do not have to lose first). That range goes back to the normal tip until you raise it in the Flags tab. Switch: Flags > Rule settings. Base live also shows a red banner while a flag is open."
