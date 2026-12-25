@@ -2,7 +2,7 @@
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="99198d3d891782449b14f674080e4d3daac34a5cae3f150c6849d0dc8b736457"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="b64aa6f729117cfcfb80f590d9d1dc379e806adda6cd85146466ad39a26f4f51"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -38,4 +38,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. NEW: a tip rule now STOPS AT ONCE and a flag shows the moment Base live shows that rival winning with a tip above your number (you do not have to lose first). That range goes back to the normal tip until you raise it in the Flags tab. Switch: Flags > Rule settings. Base live also shows a red banner while a flag is open."
+echo; echo "Updated to version $VER. NEW: saved payment texts (Receive banks) are now kept for good, with a second copy on the server disk. The Live page lists each bank the server has, and any bank it was asked for but does not have (in red), and when the phone last sent its saved text. A bank the server does not have yet needs ONE Receive order of that bank accepted on the phone page; the phone then sends it."
