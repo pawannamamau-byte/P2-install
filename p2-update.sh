@@ -2,7 +2,7 @@
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="b64aa6f729117cfcfb80f590d9d1dc379e806adda6cd85146466ad39a26f4f51"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="b07aedd145c583e05826b63bfb5e09a0006dd01a724240ef94f7c44648e020f4"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -38,4 +38,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. NEW: saved payment texts (Receive banks) are now kept for good, with a second copy on the server disk. The Live page lists each bank the server has, and any bank it was asked for but does not have (in red), and when the phone last sent its saved text. A bank the server does not have yet needs ONE Receive order of that bank accepted on the phone page; the phone then sends it."
+echo; echo "Updated to version $VER. NEW: Server Link v1.3.0. The friend's phone now shows what the server sees (small SL circle: green = the server sees this page, red = it cannot, grey = page in background) with the reason in plain words, a red strip when it cannot, and a Copy report button. The Live page tells apart: his phone says background, or NO SIGNAL from his phone, and shows what his phone reported. Make a NEW Server Link file for each person (Settings > account > Save as file or Copy script) so they get it."
