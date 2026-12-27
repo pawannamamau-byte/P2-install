@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
+# P2_VERSION=8.24.0
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="b07aedd145c583e05826b63bfb5e09a0006dd01a724240ef94f7c44648e020f4"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="a127d9ac126e597dd623b040aab1d482dd8f0528a0a60794b0efdd8d9bb05a59"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -31,6 +32,55 @@ if [ -f "$HELP" ] && ! grep -q '^  update)' "$HELP"; then
   sed -i "/^p2 restart /a p2 update   get the newest program from GitHub (keeps all settings)" "$HELP" || true
 fi
 
+# ---- update helper: lets the "Update" tab of the Live page start the normal update. Installed by every update and by the first setup. ----
+install_update_helper() {
+  local R=/usr/local/bin/p2-upd-run T; mkdir -p /usr/local/bin; T="$(mktemp /usr/local/bin/.p2-upd-run.XXXXXX)"
+  cat > "$T" <<'RUNNER'
+#!/usr/bin/env bash
+# P2 update helper. Runs as root. systemd starts it ONLY when the Live page "Update" tab leaves a request file.
+# It does what the  p2 update  command does: downloads the update file from your GitHub and runs it (or goes back to the saved previous program). Nothing else.
+D="${P2_STATE:-/var/lib/p2}"; REQ="$D/update.request"; ST="$D/update.status"; LOG="$D/update.log"; APP="${P2_APPDIR:-/opt/p2}"; PREV="${P2_PREVDIR:-/opt/p2.previous}"
+export P2_BASE="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
+MODE="$(head -c 16 "$REQ" 2>/dev/null | tr -d '\r\n ' || true)"; rm -f "$REQ"
+case "$MODE" in update|rollback) ;; *) exit 0 ;; esac
+if [ -f "$ST" ] && grep -q '"state":"running"' "$ST" && [ $(( $(date +%s) - $(stat -c %Y "$ST") )) -lt 600 ]; then exit 0; fi
+start=$(date +%s)
+wst() { printf '{"state":"%s","mode":"%s","start":%s,"end":%s,"version":"%s"}\n' "$1" "$MODE" "$start" "$2" "$3" > "$ST.tmp"; chmod 644 "$ST.tmp"; mv -f "$ST.tmp" "$ST"; }
+ver() { (cd "$APP" && node -e "console.log(require('./package.json').version)" 2>/dev/null) || echo '?'; }
+wst running 0 "$(ver)"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+s=failed
+if [ "$MODE" = rollback ]; then
+  if [ -f "$PREV/package.json" ] && cp -a "$PREV/." "$APP/" && systemctl restart p2; then s=done; echo "went back to the previous program" > "$LOG"; else echo "could not go back (is a previous program saved?)" > "$LOG"; fi
+else
+  if curl -fsSL --max-time 60 "$P2_BASE/p2-update.sh" -o "$T/u.sh" > "$LOG" 2>&1 && bash "$T/u.sh" >> "$LOG" 2>&1; then s=done; fi
+fi
+sed -i 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null || true
+chmod 644 "$LOG" 2>/dev/null || true
+wst "$s" "$(date +%s)" "$(ver)"
+RUNNER
+  chmod 755 "$T"; mv -f "$T" "$R"
+  cat > /etc/systemd/system/p2-upd.service <<'UNIT'
+[Unit]
+Description=P2 update helper (runs the normal update when the Live page asks)
+[Service]
+Type=oneshot
+TimeoutStartSec=900
+ExecStart=/usr/local/bin/p2-upd-run
+UNIT
+  cat > /etc/systemd/system/p2-upd.path <<'UNIT'
+[Unit]
+Description=Waits for an update request from the P2 Live page
+[Path]
+PathExists=/var/lib/p2/update.request
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload; systemctl enable --now p2-upd.path >/dev/null 2>&1 || true
+}
+
+if [ -z "${P2_APP:-}" ]; then install_update_helper; ok "update helper installed (the Update tab of the Live page can now update this server)"; fi
+
 say "3/3  Restarting"
 if [ -z "${P2_APP:-}" ]; then
   systemctl restart p2; sleep 4
@@ -38,4 +88,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. NEW: Server Link v1.3.0. The friend's phone now shows what the server sees (small SL circle: green = the server sees this page, red = it cannot, grey = page in background) with the reason in plain words, a red strip when it cannot, and a Copy report button. The Live page tells apart: his phone says background, or NO SIGNAL from his phone, and shows what his phone reported. Make a NEW Server Link file for each person (Settings > account > Save as file or Copy script) so they get it."
+echo; echo "Updated to version $VER. NEW: a Me first switch at the top of the Now tab of the Live page. ON = when your own account is on an order, your friends skip it. Friends are not told. (You can also update from the Update tab of the Live page: no console needed.)"

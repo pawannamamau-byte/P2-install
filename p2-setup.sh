@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 ROOT="${P2_ROOT:-}"; APP="$ROOT/opt/p2"; ETC="$ROOT/etc/p2"; ENVF="$ETC/p2.env"; BIN="$ROOT/usr/local/bin/p2"
 INPUT="${P2_INPUT:-/dev/tty}"; SYS=1; [ "${P2_SKIP_SYSTEM:-0}" = 1 ] && SYS=0
-EXPECT_SHA="b07aedd145c583e05826b63bfb5e09a0006dd01a724240ef94f7c44648e020f4"
+EXPECT_SHA="a127d9ac126e597dd623b040aab1d482dd8f0528a0a60794b0efdd8d9bb05a59"
 say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()   { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 warn() { printf '  \033[33mNOTE\033[0m %s\n' "$*"; }
@@ -144,6 +144,53 @@ esac
 HELPER
 chmod 755 "$BIN"; ok "type  p2 help  any time"
 
+# ---- update helper: lets the "Update" tab of the Live page start the normal update. Installed by every update and by the first setup. ----
+install_update_helper() {
+  local R=/usr/local/bin/p2-upd-run T; mkdir -p /usr/local/bin; T="$(mktemp /usr/local/bin/.p2-upd-run.XXXXXX)"
+  cat > "$T" <<'RUNNER'
+#!/usr/bin/env bash
+# P2 update helper. Runs as root. systemd starts it ONLY when the Live page "Update" tab leaves a request file.
+# It does what the  p2 update  command does: downloads the update file from your GitHub and runs it (or goes back to the saved previous program). Nothing else.
+D="${P2_STATE:-/var/lib/p2}"; REQ="$D/update.request"; ST="$D/update.status"; LOG="$D/update.log"; APP="${P2_APPDIR:-/opt/p2}"; PREV="${P2_PREVDIR:-/opt/p2.previous}"
+export P2_BASE="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
+MODE="$(head -c 16 "$REQ" 2>/dev/null | tr -d '\r\n ' || true)"; rm -f "$REQ"
+case "$MODE" in update|rollback) ;; *) exit 0 ;; esac
+if [ -f "$ST" ] && grep -q '"state":"running"' "$ST" && [ $(( $(date +%s) - $(stat -c %Y "$ST") )) -lt 600 ]; then exit 0; fi
+start=$(date +%s)
+wst() { printf '{"state":"%s","mode":"%s","start":%s,"end":%s,"version":"%s"}\n' "$1" "$MODE" "$start" "$2" "$3" > "$ST.tmp"; chmod 644 "$ST.tmp"; mv -f "$ST.tmp" "$ST"; }
+ver() { (cd "$APP" && node -e "console.log(require('./package.json').version)" 2>/dev/null) || echo '?'; }
+wst running 0 "$(ver)"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+s=failed
+if [ "$MODE" = rollback ]; then
+  if [ -f "$PREV/package.json" ] && cp -a "$PREV/." "$APP/" && systemctl restart p2; then s=done; echo "went back to the previous program" > "$LOG"; else echo "could not go back (is a previous program saved?)" > "$LOG"; fi
+else
+  if curl -fsSL --max-time 60 "$P2_BASE/p2-update.sh" -o "$T/u.sh" > "$LOG" 2>&1 && bash "$T/u.sh" >> "$LOG" 2>&1; then s=done; fi
+fi
+sed -i 's/\x1b\[[0-9;]*m//g' "$LOG" 2>/dev/null || true
+chmod 644 "$LOG" 2>/dev/null || true
+wst "$s" "$(date +%s)" "$(ver)"
+RUNNER
+  chmod 755 "$T"; mv -f "$T" "$R"
+  cat > /etc/systemd/system/p2-upd.service <<'UNIT'
+[Unit]
+Description=P2 update helper (runs the normal update when the Live page asks)
+[Service]
+Type=oneshot
+TimeoutStartSec=900
+ExecStart=/usr/local/bin/p2-upd-run
+UNIT
+  cat > /etc/systemd/system/p2-upd.path <<'UNIT'
+[Unit]
+Description=Waits for an update request from the P2 Live page
+[Path]
+PathExists=/var/lib/p2/update.request
+[Install]
+WantedBy=multi-user.target
+UNIT
+  systemctl daemon-reload; systemctl enable --now p2-upd.path >/dev/null 2>&1 || true
+}
+
 if [ "$SYS" = 1 ]; then
   say "6/7  Starting the server and the https lock"
   if ss -ltn 2>/dev/null | grep -E ':(80|443) ' | grep -vq caddy && ! systemctl is-active --quiet caddy; then warn "something else already uses port 80 or 443 on this server. If the https check below fails, tell Claude."; fi
@@ -179,6 +226,7 @@ $DOMAIN {
 }
 CADDY
   caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || die "The https setup file did not pass its check."
+  install_update_helper
   systemctl daemon-reload; systemctl enable p2 >/dev/null 2>&1; systemctl restart p2
   systemctl enable caddy >/dev/null 2>&1; systemctl restart caddy
   ok "program started"
