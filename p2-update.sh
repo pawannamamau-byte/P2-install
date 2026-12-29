@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# P2_VERSION=8.25.0
+# P2_VERSION=8.26.0
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="ff7913521466055a7f1cfcbf97f52b3689c3ffb102649f1860a83f873f494af3"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="4f7d117c7c5b779916af1778128a78eac2b8ec943d304e4ce5e9639f9b53fcbc"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
