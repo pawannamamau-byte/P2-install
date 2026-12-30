@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 ROOT="${P2_ROOT:-}"; APP="$ROOT/opt/p2"; ETC="$ROOT/etc/p2"; ENVF="$ETC/p2.env"; BIN="$ROOT/usr/local/bin/p2"
 INPUT="${P2_INPUT:-/dev/tty}"; SYS=1; [ "${P2_SKIP_SYSTEM:-0}" = 1 ] && SYS=0
-EXPECT_SHA="ab9704b07a63a8f32e01988f9afe12e1d0c213d1be9c63ce2ae7caece071e6ed"
+EXPECT_SHA="2035c9a753fc11bfb76b44e57967beddd5b12b71f117e7a0fa2a2648c1b99259"
 say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()   { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 warn() { printf '  \033[33mNOTE\033[0m %s\n' "$*"; }
@@ -24,7 +24,7 @@ if ls "$PD"/p2.part* >/dev/null 2>&1; then ls "$PD"/p2.part* | sort | xargs cat 
 [ -s "$PAY" ] || die "The program parts are missing. Paste part 1 to part 0 first, each one must say OK."
 GOT="$(sha256sum "$PAY" | cut -d' ' -f1)"
 [ "$GOT" = "$EXPECT_SHA" ] || die "The parts do not fit together (code $GOT). Paste all the parts again, from part 1, each one must say OK."
-tar -xJf "$PAY" -C "$APP"
+tar -xJf "$PAY" -C "$APP" --no-overwrite-dir; chmod 755 "$APP"
 rm -f "$PD"/p2.part*
 ok "program files are complete and checked ($(ls "$APP" | wc -l) items)"
 

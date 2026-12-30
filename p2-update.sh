@@ -3,7 +3,7 @@
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="ab9704b07a63a8f32e01988f9afe12e1d0c213d1be9c63ce2ae7caece071e6ed"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="2035c9a753fc11bfb76b44e57967beddd5b12b71f117e7a0fa2a2648c1b99259"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -21,7 +21,7 @@ ok "downloaded and checked"
 say "2/3  Keeping a copy of the old program, then replacing it"
 OLD="$(dirname "$APP")/p2.previous"; rm -rf "$OLD"; mkdir -p "$OLD"
 (cd "$APP" && tar --exclude=./node_modules -cf - .) | tar -xf - -C "$OLD"
-tar -xJf "$D/p2.txz" -C "$APP"
+tar -xJf "$D/p2.txz" -C "$APP" --no-overwrite-dir; chmod 755 "$APP"; chmod -R go+rX "$APP"
 [ -d "$APP/node_modules" ] || (cd "$APP" && npm install --omit=dev --no-audit --no-fund --loglevel=error >/dev/null)
 VER="$(cd "$APP" && node -e "console.log(require('./package.json').version)")"
 ok "program files replaced (version $VER). The old files are kept in $OLD"
