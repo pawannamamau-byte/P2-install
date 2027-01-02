@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# P2_VERSION=8.28.2
+# P2_VERSION=8.29.1
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="26c8c24d620b0cd4941938bbcfac1343d4770d65c8574a08cc69f86a9c44ad73"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="16c275aaa47589080e83036001e48923ed970a0cb706aa6726daf662bcaa3483"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -88,4 +88,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. NEW: (1) Auto follows ONLY the rivals allotted to the order (each at his own newest tip in that size range, +10 %). (2) Each order goes to 4 merchants: if fewer were heard, the accept waits up to 30 ms more for the others before choosing the tip. Both can be changed in the Auto window. (You can also update from the Update tab of the Live page: no console needed.)"
+echo; echo "Updated to version $VER. NEW: the Fee Hub control app can now connect to this server (each friend pays from his own balance, USDC recharge, script download), and a friend's Agree box shows the tip he allows. Nothing changes for a friend until you switch him over in the Fee Hub app. (You can also update from the Update tab of the Live page.)"
