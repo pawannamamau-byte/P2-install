@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# P2_VERSION=8.29.1
+# P2_VERSION=8.29.2
 # P2 server update: replaces the program files only. Your keys, friends, settings and history are not touched.
 set -Eeuo pipefail
 B="${P2_BASE:-https://raw.githubusercontent.com/pawannamamau-byte/p2-install/main}"
-APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="16c275aaa47589080e83036001e48923ed970a0cb706aa6726daf662bcaa3483"
+APP="${P2_APP:-/opt/p2}"; EXPECT_SHA="a16e618985c2463c8783e8b623d15050a170e11300e4bc0d1a5853cfe0622057"
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()  { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 die() { printf '\n\033[31mSTOPPED:\033[0m %s\n\n' "$*" >&2; exit 1; }
@@ -88,4 +88,4 @@ if [ -z "${P2_APP:-}" ]; then
   ok "the server is running again"
   p2 status 12 2>/dev/null || true
 fi
-echo; echo "Updated to version $VER. NEW: the Fee Hub control app can now connect to this server (each friend pays from his own balance, USDC recharge, script download), and a friend's Agree box shows the tip he allows. Nothing changes for a friend until you switch him over in the Fee Hub app. (You can also update from the Update tab of the Live page.)"
+echo; echo "Updated to version $VER. NEW: the friend script (Server Link 1.4.1) now has a thin fee line, or a small tag, so it does not hide the page; and the FASTER tag of his main script can turn green (SRV ON) when the server accepts for him from his own Fee Hub balance. (You can also update from the Update tab of the Live page.)"

@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 ROOT="${P2_ROOT:-}"; APP="$ROOT/opt/p2"; ETC="$ROOT/etc/p2"; ENVF="$ETC/p2.env"; BIN="$ROOT/usr/local/bin/p2"
 INPUT="${P2_INPUT:-/dev/tty}"; SYS=1; [ "${P2_SKIP_SYSTEM:-0}" = 1 ] && SYS=0
-EXPECT_SHA="16c275aaa47589080e83036001e48923ed970a0cb706aa6726daf662bcaa3483"
+EXPECT_SHA="a16e618985c2463c8783e8b623d15050a170e11300e4bc0d1a5853cfe0622057"
 say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok()   { printf '  \033[32mOK\033[0m  %s\n' "$*"; }
 warn() { printf '  \033[33mNOTE\033[0m %s\n' "$*"; }
